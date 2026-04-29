@@ -1,4 +1,3 @@
-// import defines from './../defines'
 import EventListener from './../utility/event-listener'
 const SockerController = function () {
     let that = {};
@@ -12,7 +11,15 @@ const SockerController = function () {
         _socket.on('notify', function (data) {
            console.log('notify = ' + JSON.stringify(data));
            let msg = data.msg;
-           _event.fire(msg, data.data);
+           if (msg === 'syncData') {
+               if (data.data && data.data.msg) {
+                   _event.fire(data.data.msg, data.data.data);
+               } else {
+                   _event.fire(msg, data.data);
+               }
+           } else {
+               _event.fire(msg, data.data);
+           }
            let callBackIndex = data.callBackIndex;
            let cb = _callBackMap[callBackIndex];
            if (cb){
@@ -27,8 +34,6 @@ const SockerController = function () {
            }
         });
     };
-
-
 
     const notify = function (msg,data) {
         console.log('callback index = ' + _callBackIndex);
@@ -50,21 +55,100 @@ const SockerController = function () {
         request('create_room', data, cb);
     };
 
-
     that.joinRoom = function (roomID, cb) {
         request('join_room',{roomID: roomID},cb);
     };
-
 
     that.notifyGameSceneLoadEnd = function () {
         notify('gameSceneLoadEnd',{});
     };
 
-    that.onInitPlayerInfo = function (cb) {
-      //监听服务器发来的初始化用户信息 //包含 用户昵称，用户id 用户头像，房卡数量等
+    that.playerReady = function() {
+        notify('player_ready', {});
     };
+
+    that.callLandlord = function(bid) {
+        notify('call_landlord', { bid: bid });
+    };
+
+    that.double = function(multiplier) {
+        notify('double', { multiplier: multiplier });
+    };
+
+    that.playCards = function(cards, cb) {
+        request('play_cards', { cards: cards }, cb);
+    };
+
+    that.pass = function(cb) {
+        request('pass', {}, cb);
+    };
+
+    that.getGameInfo = function(cb) {
+        request('get_game_info', {}, cb);
+    };
+
+    that.onInitPlayerInfo = function (cb) {
+        _event.on('login', cb);
+    };
+
     that.onSycnData = function (method) {
         _event.on('syncData', method);
+    };
+
+    that.onCreateRoomSuccess = function(cb) {
+        _event.on('create_room', cb);
+    };
+
+    that.onJoinRoomSuccess = function(cb) {
+        _event.on('join_room', cb);
+    };
+
+    that.onCardsDealt = function(cb) {
+        _event.on('cards_dealt', cb);
+    };
+
+    that.onCallLandlordStart = function(cb) {
+        _event.on('call_landlord_start', cb);
+    };
+
+    that.onPlayerCallLandlord = function(cb) {
+        _event.on('player_call_landlord', cb);
+    };
+
+    that.onLandlordSelected = function(cb) {
+        _event.on('landlord_selected', cb);
+    };
+
+    that.onDoublePhaseStart = function(cb) {
+        _event.on('double_phase_start', cb);
+    };
+
+    that.onPlayerDouble = function(cb) {
+        _event.on('player_double', cb);
+    };
+
+    that.onGameStart = function(cb) {
+        _event.on('game_start', cb);
+    };
+
+    that.onPlayerPlayCards = function(cb) {
+        _event.on('player_play_cards', cb);
+    };
+
+    that.onPlayerPass = function(cb) {
+        _event.on('player_pass', cb);
+    };
+
+    that.onTurnChange = function(cb) {
+        _event.on('turn_change', cb);
+    };
+
+    that.onGameEnd = function(cb) {
+        _event.on('game_end', cb);
+    };
+
+    that.onPlayCardsError = function(cb) {
+        _event.on('play_cards_error', cb);
     };
 
     return that;

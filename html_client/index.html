@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>斗地主游戏</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- 登录界面 -->
+        <div id="login-scene" class="scene active">
+            <div class="login-container">
+                <h1 class="game-title">斗地主</h1>
+                <div class="login-form">
+                    <input type="text" id="nickname-input" placeholder="请输入昵称" value="玩家">
+                    <button id="login-btn" class="btn btn-primary">进入游戏</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 大厅界面 -->
+        <div id="lobby-scene" class="scene">
+            <div class="lobby-container">
+                <h2 class="lobby-title">游戏大厅</h2>
+                <div class="player-info">
+                    <span>昵称: <span id="player-nickname">-</span></span>
+                    <span>房卡: <span id="player-cards">0</span></span>
+                </div>
+                <div class="lobby-actions">
+                    <div class="action-panel">
+                        <h3>创建房间</h3>
+                        <div class="room-options">
+                            <div class="option-group">
+                                <label>局数:</label>
+                                <select id="turn-count">
+                                    <option value="0">1局</option>
+                                    <option value="1" selected>2局</option>
+                                    <option value="2">3局</option>
+                                </select>
+                            </div>
+                            <div class="option-group">
+                                <label>规则:</label>
+                                <select id="special-rule">
+                                    <option value="0">普通规则</option>
+                                    <option value="1" selected>经典规则</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button id="create-room-btn" class="btn btn-primary">创建房间</button>
+                    </div>
+                    <div class="action-panel">
+                        <h3>加入房间</h3>
+                        <input type="text" id="room-id-input" placeholder="请输入房间号">
+                        <button id="join-room-btn" class="btn btn-success">加入房间</button>
+                    </div>
+                </div>
+                <div id="room-info" class="room-info hidden">
+                    <p>房间号: <span id="current-room-id">-</span></p>
+                    <p>等待其他玩家加入...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 游戏界面 -->
+        <div id="game-scene" class="scene">
+            <div class="game-container">
+                <!-- 顶部信息栏 -->
+                <div class="top-bar">
+                    <div class="game-info">
+                        <span>房间号: <span id="game-room-id">-</span></span>
+                        <span id="multiplier-info">倍数: 1倍</span>
+                    </div>
+                    <div class="game-tips" id="game-tips">等待游戏开始...</div>
+                    <button id="card-recorder-btn" class="btn btn-small">记牌器</button>
+                </div>
+
+                <!-- 左边玩家 -->
+                <div class="player-area left-player" id="left-player">
+                    <div class="player-header">
+                        <div class="player-avatar"></div>
+                        <div class="player-name">玩家1</div>
+                        <div class="player-role" id="left-role"></div>
+                    </div>
+                    <div class="player-cards-back" id="left-cards">
+                    </div>
+                    <div class="player-actions" id="left-actions"></div>
+                    <div class="played-cards" id="left-played"></div>
+                </div>
+
+                <!-- 右边玩家 -->
+                <div class="player-area right-player" id="right-player">
+                    <div class="player-header">
+                        <div class="player-avatar"></div>
+                        <div class="player-name">玩家2</div>
+                        <div class="player-role" id="right-role"></div>
+                    </div>
+                    <div class="player-cards-back" id="right-cards">
+                    </div>
+                    <div class="player-actions" id="right-actions"></div>
+                    <div class="played-cards" id="right-played"></div>
+                </div>
+
+                <!-- 中间区域 -->
+                <div class="center-area">
+                    <!-- 地主牌 -->
+                    <div class="landlord-cards" id="landlord-cards">
+                    </div>
+                    
+                    <!-- 自己出的牌 -->
+                    <div class="played-cards my-played" id="my-played"></div>
+                </div>
+
+                <!-- 我的区域 -->
+                <div class="my-area" id="my-area">
+                    <div class="player-header">
+                        <div class="player-avatar"></div>
+                        <div class="player-name" id="my-name">我</div>
+                        <div class="player-role" id="my-role"></div>
+                    </div>
+                    
+                    <!-- 我的手牌 -->
+                    <div class="my-cards" id="my-cards">
+                    </div>
+                </div>
+
+                <!-- 操作按钮 -->
+                <div class="action-buttons" id="action-buttons">
+                </div>
+
+                <!-- 叫地主面板 -->
+                <div class="panel call-landlord-panel hidden" id="call-landlord-panel">
+                    <h3>叫地主</h3>
+                    <div class="panel-buttons">
+                        <button class="btn btn-secondary" data-bid="0">不叫</button>
+                        <button class="btn btn-primary" data-bid="1">1分</button>
+                        <button class="btn btn-primary" data-bid="2">2分</button>
+                        <button class="btn btn-warning" data-bid="3">3分</button>
+                    </div>
+                </div>
+
+                <!-- 加倍面板 -->
+                <div class="panel double-panel hidden" id="double-panel">
+                    <h3>加倍选择</h3>
+                    <div class="panel-buttons">
+                        <button class="btn btn-secondary" data-multiplier="1">不加倍</button>
+                        <button class="btn btn-primary" data-multiplier="2">2倍</button>
+                        <button class="btn btn-warning" data-multiplier="4">4倍</button>
+                    </div>
+                </div>
+
+                <!-- 记牌器面板 -->
+                <div class="panel card-recorder-panel hidden" id="card-recorder-panel">
+                    <h3>记牌器</h3>
+                    <div class="card-recorder-content" id="card-recorder-content">
+                    </div>
+                </div>
+
+                <!-- 结果面板 -->
+                <div class="panel result-panel hidden" id="result-panel">
+                    <h3 id="result-title">游戏结束</h3>
+                    <div class="result-content" id="result-content">
+                    </div>
+                    <div class="panel-buttons">
+                        <button class="btn btn-primary" id="restart-btn">返回大厅</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/2.5.0/socket.io.js"></script>
+    <script src="config.js?v=4"></script>
+    <script src="utils.js?v=4"></script>
+    <script src="game.js?v=4"></script>
+    <script src="app.js?v=4"></script>
+</body>
+</html>
