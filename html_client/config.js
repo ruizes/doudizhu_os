@@ -1,5 +1,5 @@
 const CONFIG = {
-    SERVER_URL: 'http://localhost:8080',
+    SERVER_URL: 'http://localhost:3500',
     CARD_VALUES: ['3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A', '2', '小王', '大王'],
     CARD_WEIGHTS: {
         '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8, '9': 9, '10': 10,

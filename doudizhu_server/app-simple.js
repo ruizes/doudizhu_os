@@ -1,6 +1,6 @@
 const socket = require('socket.io');
 const config = require("./config.json");
-const app = socket('3000');
+const app = socket('3001');
 const playerController = require('./game/player');
 
 const memoryPlayers = {};
