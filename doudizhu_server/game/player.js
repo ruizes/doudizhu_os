@@ -10,7 +10,13 @@ const Player = function (socket, data) {
     let _houseCardCount = data.houseCardCount;
     let _room = undefined;
     let _seatIndex = 0;
-    // let _callBackIndex = data.callBackIndex;
+    let _cards = [];
+    let _isLandlord = false;
+    let _isReady = false;
+    let _score = 0;
+    let _multiplier = 1;
+    let _hasDoubled = false;
+
     const notify = function (msg, index, data,) {
         _socket.emit('notify', {msg: msg, callBackIndex: index, data: data});
     };
@@ -37,7 +43,6 @@ const Player = function (socket, data) {
         switch (msg) {
             case 'create_room':
                 console.log('创建房间');
-                // notify('create_room', callBackIndex, 'create room success');
                 gameController.createRoom(data, function (err, resp) {
                     if (err) {
                         console.log('create room err = ' + err);
@@ -69,6 +74,49 @@ const Player = function (socket, data) {
                 }
 
                 break;
+            case 'player_ready':
+                console.log('player ready');
+                if (_room) {
+                    _room.playerReady(that);
+                }
+                break;
+            case 'call_landlord':
+                console.log('call landlord: ' + JSON.stringify(data));
+                if (_room) {
+                    _room.handleCallLandlord(that, data.bid);
+                }
+                break;
+            case 'double':
+                console.log('double: ' + JSON.stringify(data));
+                if (_room) {
+                    _room.handleDouble(that, data.multiplier);
+                }
+                break;
+            case 'play_cards':
+                console.log('play cards: ' + JSON.stringify(data));
+                if (_room) {
+                    const result = _room.handlePlayCards(that, data.cards || []);
+                    if (result && result.err) {
+                        notify('play_cards_error', callBackIndex, { err: result.err });
+                    }
+                }
+                break;
+            case 'pass':
+                console.log('player pass');
+                if (_room) {
+                    const result = _room.handlePlayCards(that, []);
+                    if (result && result.err) {
+                        notify('play_cards_error', callBackIndex, { err: result.err });
+                    }
+                }
+                break;
+            case 'get_game_info':
+                console.log('get game info');
+                if (_room) {
+                    const gameInfo = _room.getGameInfo(_seatIndex);
+                    notify('game_info', callBackIndex, gameInfo);
+                }
+                break;
             default:
                 break;
         }
@@ -97,8 +145,6 @@ const Player = function (socket, data) {
                   });
                   break;
               case defines.both:
-                  break;
-
                   Object.defineProperty(that,property, {
                       get: function () {
                           return value;
@@ -107,38 +153,22 @@ const Player = function (socket, data) {
                           value = val;
                       }
                   });
-
+                  break;
               default:
                   break;
           }
     };
     
-    
-    // Object.defineProperty(that,'seatIndex', {
-    //     get: function () {
-    //         return _seatIndex;
-    //     },
-    //     set: function (val) {
-    //         _seatIndex = val;
-    //     }
-    // });
-    // Object.defineProperty(that,'nickName', {
-    //     get: function () {
-    //         return _nickName;
-    //     }
-    // });
-    // Object.defineProperty(that, 'avatarUrl', {
-    //     get: function () {
-    //         return _avatarUrl;
-    //     }
-    // });
-
-
     setDefineProperty('seatIndex',defines.both, _seatIndex);
     setDefineProperty('nickName', defines.get, _nickName);
     setDefineProperty('avatarUrl', defines.get, _avatarUrl);
     setDefineProperty('uid', defines.get, _uid);
-    
+    setDefineProperty('cards', defines.both, _cards);
+    setDefineProperty('isLandlord', defines.both, _isLandlord);
+    setDefineProperty('isReady', defines.both, _isReady);
+    setDefineProperty('score', defines.both, _score);
+    setDefineProperty('multiplier', defines.both, _multiplier);
+    setDefineProperty('hasDoubled', defines.both, _hasDoubled);
 
     return that;
 };
