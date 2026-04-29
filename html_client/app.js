@@ -1,16 +1,25 @@
 document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM加载完成');
     Game.init();
     bindEvents();
 });
 
 function bindEvents() {
-    document.getElementById('login-btn').addEventListener('click', function() {
+    console.log('绑定事件');
+    
+    const loginBtn = document.getElementById('login-btn');
+    console.log('登录按钮:', loginBtn);
+    
+    loginBtn.addEventListener('click', function() {
+        console.log('点击登录按钮');
         const nickname = document.getElementById('nickname-input').value.trim() || '玩家';
+        console.log('昵称:', nickname);
         if (!nickname) {
             alert('请输入昵称');
             return;
         }
         Game.login(nickname, function(err, data) {
+            console.log('登录回调:', err, data);
             if (err) {
                 alert('登录失败: ' + err);
             }

@@ -61,6 +61,12 @@ const Game = {
 
         console.log('处理消息:', msg, '数据:', notifyData);
 
+        if (msg === 'syncData' && notifyData && notifyData.msg) {
+            this.handleGameEvent(notifyData.msg, notifyData.data);
+        } else {
+            this.handleGameEvent(msg, notifyData);
+        }
+
         if (callBackIndex && this.callBackMap[callBackIndex]) {
             const cb = this.callBackMap[callBackIndex];
             if (notifyData && notifyData.err) {
@@ -69,13 +75,6 @@ const Game = {
                 cb(null, notifyData);
             }
             delete this.callBackMap[callBackIndex];
-            return;
-        }
-
-        if (msg === 'syncData' && notifyData && notifyData.msg) {
-            this.handleGameEvent(notifyData.msg, notifyData.data);
-        } else {
-            this.handleGameEvent(msg, notifyData);
         }
     },
 
@@ -163,6 +162,9 @@ const Game = {
             nickName: nickname,
             avatarUrl: ''
         }, (err, data) => {
+            if (!err && data) {
+                this.onLogin(data);
+            }
             if (cb) cb(err, data);
         });
     },
